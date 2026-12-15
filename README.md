@@ -1,5 +1,7 @@
 # emulator-bug-notes
 
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
+
 Write-ups of emulator bugs I ran into while using Unicorn as an instrumentation
 target. Every claim here was re-run and verified locally on unicorn 2.1.4
 (Homebrew, macOS arm64) before publishing; reproduction sources are in `repro/`.
@@ -11,3 +13,7 @@ target. Every claim here was re-run and verified locally on unicorn 2.1.4
 | [ppc64: set_cpu_model selects the wrong core](notes/unicorn-2.1.4-ppc64-cpu-model-offset.md) | unicorn-engine/unicorn#1779 | The user-supplied model is bounds-checked with the default model's table offset but indexed without it, so `UC_CPU_PPC64_970` lands in 32-bit 40x entries |
 
 Related notes planned: TB-cache vs `until` ordering (needs a cleaner repro before I publish it).
+
+## License
+
+Notes and reproduction sources: [CC BY 4.0](LICENSE) — reuse and quote with attribution.
