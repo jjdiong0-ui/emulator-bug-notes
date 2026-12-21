@@ -3,8 +3,14 @@
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
 Write-ups of emulator bugs I ran into while using Unicorn as an instrumentation
-target. Every claim here was re-run and verified locally on unicorn 2.1.4
-(Homebrew, macOS arm64) before publishing; reproduction sources are in `repro/`.
+target, verified locally on unicorn 2.1.4 (Homebrew, macOS arm64). Each note
+states what was run and when; reproduction sources are in `repro/`.
+
+**Correction, 2026-12-18:** the first m68k repro never executed (its code page
+had no execute permission), and two other notes had an encoding or wording
+error. All three repros have been fixed and re-run, and the m68k and x86 fixes
+re-verified on source builds of 2.1.4. The bugs themselves stand. Details are
+at the end of each note.
 
 | Note | Bug | One line |
 |---|---|---|

@@ -10,8 +10,10 @@ static void attempt(int set_model, int use_stdu) {
     uc_mem_map_ptr(uc, 0x1000, 0x1000, UC_PROT_ALL, codebuf);
     
     memset(codebuf, 0, 16);
-    uint8_t stdu_[4] = {0xF8,0x21,0xFF,0xE0}, stwu_[4] = {0x94,0x21,0xFF,0xE0};
-    uint8_t *ins = use_stdu ? stdu_ : stwu_; /* stdu / stwu r1,-32(r1) */
+    /* stdu r1,-32(r1): DS-form, opcode 62, XO=1 (XO=0 would be std).
+       stwu r1,-32(r1): D-form, opcode 37. */
+    uint8_t stdu_[4] = {0xF8,0x21,0xFF,0xE1}, stwu_[4] = {0x94,0x21,0xFF,0xE0};
+    uint8_t *ins = use_stdu ? stdu_ : stwu_;
     memcpy(codebuf, ins, 4);
     uc_err err = uc_emu_start(uc, 0x1000, 0x1004, 0, 0);
     printf("%s %s -> %d (%s)\n", set_model ? "set(970)" : "default ", use_stdu ? "stdu(64-bit)" : "stwu(32-bit)", err, uc_strerror(err));
