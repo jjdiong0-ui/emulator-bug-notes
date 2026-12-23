@@ -4,6 +4,9 @@ Tracked upstream as [unicorn-engine/unicorn#1781](https://github.com/unicorn-eng
 Verified on unicorn 2.1.4 (Homebrew build and a source build of the 2.1.4 tag), macOS arm64, 2026-12-18.
 Repro: [`repro/unicorn_1781_prefix_order.c`](../repro/unicorn_1781_prefix_order.c).
 
+**Status, 2026-12-23:** open. Present in 2.1.4 and on `dev` at `8317c393`. No
+pull request that I could find names this issue.
+
 ## Summary
 
 In 64-bit code, unicorn lets the last segment prefix win, including the
@@ -17,7 +20,7 @@ multiple-prefix rules
 ([AMD64 APM Vol. 3](https://kib.kiev.ua/x86docs/AMD/AMD64/24594_APM_v3-r3.37.pdf),
 [Vol. 2](https://docs.amd.com/api/khub/documents/LNBl5evreogi0r25VIFF2g/content)).
 By that rule `gs:[rax]` should be used whichever order the two prefixes come
-in. I have not tested real hardware.
+in.
 
 ## Reproduction
 
@@ -33,6 +36,21 @@ effective address of `gs:[rax]`. `0x17D4` itself is unmapped. `00 00` = `add byt
 
 The first pair is the bug: swapping the prefixes changes which address is
 accessed, although the CS prefix should have no effect.
+
+## Real hardware
+
+[`repro/x86_hw_check.c`](../repro/x86_hw_check.c) runs the same four byte
+sequences directly on the processor. On an Intel Xeon @ 2.30GHz (Linux VM,
+2026-12-23):
+
+```text
+65 2e 00 00 (GS,CS) -> used GS
+2e 65 00 00 (CS,GS) -> used GS
+65 00 00    (GS)    -> used GS
+2e 00 00    (CS)    -> fault
+```
+
+The order makes no difference, as the manual says.
 
 ## Root cause
 
@@ -56,6 +74,11 @@ above, and the patched build gives:
 
 `gs:[rax]` is used in both orders, and plain CS still faults on the unmapped
 flat address.
+
+The change is in
+[`patches/unicorn-2.1.4-issue-1781.patch`](../patches/unicorn-2.1.4-issue-1781.patch).
+Upstream QEMU has the same `if (!CODE64(s))` guard in
+`target/i386/tcg/decode-new.c.inc` (checked at `096b068`, 2026-12-22).
 
 ## Correction (2026-12-18)
 

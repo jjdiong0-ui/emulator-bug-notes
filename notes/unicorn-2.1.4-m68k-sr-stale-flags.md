@@ -4,6 +4,13 @@ Tracked upstream as [unicorn-engine/unicorn#1733](https://github.com/unicorn-eng
 Verified on unicorn 2.1.4 (Homebrew build and a source build of the 2.1.4 tag), macOS arm64, 2026-12-18.
 Repro: [`repro/unicorn_1733_m68k_sr_flags.c`](../repro/unicorn_1733_m68k_sr_flags.c).
 
+**Status, 2026-12-23:** still in the 2.1.4 release, already fixed on the `dev`
+branch by [#2420](https://github.com/unicorn-engine/unicorn/pull/2420)
+(Saqib Khan, merged 2026-10-17). I looked at `master` only and missed it.
+That fix is also more complete than the one below: it removes the same line and
+initialises `cc_op` in `reg_reset()`, because without that a guest whose first
+instruction reads the flags can abort with "Bad CC_OP 0".
+
 ## Summary
 
 Reading `UC_M68K_REG_SR` forces the lazy flag state to `CC_OP_FLAGS` before

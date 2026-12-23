@@ -3,6 +3,12 @@
 Tracked upstream as [unicorn-engine/unicorn#1779](https://github.com/unicorn-engine/unicorn/issues/1779).
 Verified on unicorn 2.1.4 Homebrew build, macOS arm64, 2026-12-13; reproduction re-run 2026-12-18. Repro: [`repro/unicorn_1779_ppc64_cpu_model.c`](../repro/unicorn_1779_ppc64_cpu_model.c).
 
+**Status, 2026-12-23:** still in the 2.1.4 release, already fixed on the `dev`
+branch by [#2308](https://github.com/unicorn-engine/unicorn/pull/2308)
+(Máté Kukri, merged 2026-07-14). It adds the same table offset and also sets
+`MSR_HVB` at reset, which I had not found. On `dev` both `stwu` and `stdu` now
+execute, with the default model and with the 970.
+
 ## Summary
 
 `uc_ctl(uc, UC_CTL_CPU_MODEL, UC_CPU_PPC64_970_V2_2)` does not select the 970.

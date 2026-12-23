@@ -1,0 +1,36 @@
+diff --git a/qemu/target/i386/translate.c b/qemu/target/i386/translate.c
+index 8278774..ea7aadc 100644
+--- a/qemu/target/i386/translate.c
++++ b/qemu/target/i386/translate.c
+@@ -4874,19 +4874,27 @@ static target_ulong disas_insn(DisasContext *s, CPUState *cpu)
+         prefix_count++;
+         goto next_byte;
+     case 0x2e:
+-        s->override = R_CS;
++        if (!CODE64(s)) {
++            s->override = R_CS;
++        }
+         prefix_count++;
+         goto next_byte;
+     case 0x36:
+-        s->override = R_SS;
++        if (!CODE64(s)) {
++            s->override = R_SS;
++        }
+         prefix_count++;
+         goto next_byte;
+     case 0x3e:
+-        s->override = R_DS;
++        if (!CODE64(s)) {
++            s->override = R_DS;
++        }
+         prefix_count++;
+         goto next_byte;
+     case 0x26:
+-        s->override = R_ES;
++        if (!CODE64(s)) {
++            s->override = R_ES;
++        }
+         prefix_count++;
+         goto next_byte;
+     case 0x64:

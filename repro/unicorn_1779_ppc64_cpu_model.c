@@ -3,9 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 static char codebuf[0x1000];
-static void attempt(int set_model, int use_stdu) {
+static uc_err attempt(int set_model, int use_stdu) {
     uc_engine *uc;
-    if (uc_open(UC_ARCH_PPC, UC_MODE_64 | UC_MODE_BIG_ENDIAN, &uc)) return;
+    if (uc_open(UC_ARCH_PPC, UC_MODE_64 | UC_MODE_BIG_ENDIAN, &uc)) return UC_ERR_HANDLE;
     if (set_model) uc_ctl(uc, UC_CTL_CPU_MODEL, UC_CPU_PPC64_970_V2_2);
     uc_mem_map_ptr(uc, 0x1000, 0x1000, UC_PROT_ALL, codebuf);
     
@@ -18,8 +18,10 @@ static void attempt(int set_model, int use_stdu) {
     uc_err err = uc_emu_start(uc, 0x1000, 0x1004, 0, 0);
     printf("%s %s -> %d (%s)\n", set_model ? "set(970)" : "default ", use_stdu ? "stdu(64-bit)" : "stwu(32-bit)", err, uc_strerror(err));
     uc_close(uc);
+    return err;
 }
 int main(void) {
-    attempt(0,0); attempt(0,1); attempt(1,0); attempt(1,1);
-    return 0;
+    attempt(0,0); attempt(0,1); attempt(1,0);
+    /* a real 970 decodes stdu and then faults on the unmapped store */
+    return attempt(1,1) != UC_ERR_WRITE_UNMAPPED;
 }

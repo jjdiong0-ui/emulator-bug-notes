@@ -10,6 +10,7 @@ static const struct { const char *seq; uint8_t code[8]; size_t len; } cases[] = 
     {"2e 00 00    (CS)   ", {0x2e, 0x00, 0x00}, 3},
 };
 int main(void) {
+    uc_err got[5];
     char *buf = calloc(1, 0x1000);
     for (unsigned i = 0; i < 5; i++) {
         uc_engine *uc;
@@ -24,8 +25,10 @@ int main(void) {
         uc_reg_read(uc, UC_X86_REG_RIP, &rip); uc_reg_read(uc, UC_X86_REG_RAX, &rax);
         printf("%s -> %d (%s) RIP=0x%llX RAX=0x%llX\n", cases[i].seq, err, uc_strerror(err),
                (unsigned long long)rip, (unsigned long long)rax);
+        got[i] = err;
         uc_close(uc);
     }
     free(buf);
-    return 0;
+    /* prefix order must not matter: exit 1 while the two results differ */
+    return got[1] != got[2];
 }
